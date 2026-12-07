@@ -1,0 +1,27 @@
+name: CI
+
+# The real repos delegate CI to a shared, internal reusable workflow. There's no equivalent to
+# point at here, so this is a plain, self-contained workflow instead - kept intentionally simple.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 11 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+          cache: maven
+
+      - name: Build and verify
+        run: mvn -B verify

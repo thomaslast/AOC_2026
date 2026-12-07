@@ -1,0 +1,12 @@
+target/
+*.class
+*.log
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Real personal puzzle inputs are not ours to redistribute (AoC asks users not to share them).
+# Worked examples used by tests live under src/test/resources/inputs/ instead and ARE committed.
+src/main/resources/inputs/*.txt
+!src/main/resources/inputs/.gitkeep

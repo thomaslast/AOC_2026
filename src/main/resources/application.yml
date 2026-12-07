@@ -1,0 +1,13 @@
+aoc:
+  default-top-n: 3
+  log-timings: true
+
+spring:
+  main:
+    banner-mode: off
+    web-application-type: none
+
+logging:
+  level:
+    root: INFO
+    com.thomaslast.aoc2026: INFO
