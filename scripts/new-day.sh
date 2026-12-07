@@ -108,7 +108,7 @@ import org.junit.jupiter.api.Test;
  * @Description Tests Day ${DAY_NUM} against the worked example from the puzzle text. TODO:
  * paste the worked example into src/test/resources/inputs/day${DAY_PADDED}-example.txt, wire up
  * the real service/util classes you add for this day, and un-skip this test once Part 1 is
- * implemented - the same way Day01Test does.
+ * implemented - see CONVENTIONS.md for the worked-example-first approach this repo practices.
  */
 class ${CLASS_NAME}Test {
 
@@ -118,7 +118,7 @@ class ${CLASS_NAME}Test {
         List<String> lines = puzzleExampleLines();
 
         // TODO: call the real service/util for this day and assertEquals against the puzzle's
-        // worked-example answer, the same way Day01Test does.
+        // worked-example answer - see README.md's "Adding a new day" workflow.
         assertEquals(List.of(), lines);
     }
 

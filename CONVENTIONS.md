@@ -65,8 +65,9 @@ here as a gap worth filling on a team project, not a pattern worth copying.
 data-carrying class.
 **Modern alternative:** Java 16+ `record` types give you an immutable, `equals`/`hashCode`/
 `toString` data carrier with no annotation processor and no generated-code-you-can't-see - strictly
-better for simple immutable carriers like `IdCountDto`. Records don't exist on Java 11, and the
-real codebase predates them anyway, so Lombok stays the standard tool for this job here.
+better for simple immutable carriers like a day's puzzle-specific id/count pair. Records don't
+exist on Java 11, and the real codebase predates them anyway, so Lombok stays the standard tool
+for this job here.
 
 ### `commons-lang3` `StringUtils` over hand-rolled checks
 
@@ -89,13 +90,13 @@ matching the real repo's choice, for whenever one does.
 
 ### `mockito-inline` added explicitly
 
-**House style:** declared as its own test dependency, used for static mocking (see
-`Day01DelegationTest`, which mocks `InputUtil.readLinesForDay` via `Mockito.mockStatic`).
+**House style:** declared as its own test dependency, used for static mocking - e.g. a test that
+mocks `InputUtil.readLinesForDay` via `Mockito.mockStatic` to unit-test a `DayNN` class's
+delegation logic without touching the filesystem.
 **Modern alternative:** needing to mock static methods is often a sign the static call should be
-behind an injectable interface instead (as `IInputParsingService` is already, for the actually
-interesting logic) - `mockito-inline` is a useful escape hatch, not something to reach for by
-default. We keep one example of it because the real codebase relies on it for exactly this kind
-of "static util used by a class that's otherwise hard to seam" situation.
+behind an injectable interface instead - `mockito-inline` is a useful escape hatch, not something
+to reach for by default. Keep one example of it somewhere because the real codebase relies on it
+for exactly this kind of "static util used by a class that's otherwise hard to seam" situation.
 
 ---
 
@@ -119,7 +120,8 @@ See "Lombok for DTOs" above - same record-vs-Lombok tradeoff.
 
 ### `@Accessors(chain = true)` for fluent setters
 
-**House style:** used on `IdCountDto` so builder-less call sites can still chain setters.
+**House style:** stack it on a DTO alongside `@Builder` so builder-less call sites can still
+chain setters.
 **Modern alternative:** with `@Builder` already present you rarely need chained setters too -
 pick one. We keep both here purely so you see the annotation and its effect in one place; real
 DTOs in that house style are similarly "belt and braces".
@@ -133,7 +135,7 @@ via string concatenation) - no notes, just keep doing this.
 
 ### `XxxUtil`/`XxxUtils` static classes with private constructors
 
-**House style:** `InputUtil`, `FrequencyUtil` - `final` classes, private no-arg constructor,
+**House style:** `InputUtil` - `final` class, private no-arg constructor,
 only `static` methods.
 **Modern alternative:** reasonable either way; in Java 11+ you could also use a non-instantiable
 `enum` with zero constants as a (slightly obscure) alternative to a private constructor, but the
@@ -161,34 +163,32 @@ have worked with `valueOf()` too.
 
 ### Service `IXxxService` + `XxxServiceImpl` pairs
 
-**House style:** one interface, one implementation, `@Service` on the impl.
-**Modern alternative:** if a service only ever has one implementation (true for every service in
-this repo, and true for a lot of the real codebase too), the interface is pure ceremony - Spring
-doesn't need it to create a proxy unless you're using JDK dynamic proxies for AOP (CGLIB proxies,
-Spring's default, work fine on concrete classes). It earns its keep when you actually have
-multiple implementations, or you want a clean seam for test doubles. We keep the pair here
-specifically to practise the wiring, per the brief; **note the real codebase is inconsistent
-about the `I` prefix itself** - some services carry it, others are plain `XxxService` with no
-prefix at all. This repo picks the `I`-prefix convention and applies it
-consistently (`IDay01Service`, `IInputParsingService`), but that consistency is a choice made for
+**House style:** one interface, one implementation, `@Service` on the impl, named `IDayNNService`
++ `DayNNServiceImpl` (or `IXxxService`/`XxxServiceImpl` for a shared helper used across days).
+**Modern alternative:** if a service only ever has one implementation, the interface is pure
+ceremony - Spring doesn't need it to create a proxy unless you're using JDK dynamic proxies for
+AOP (CGLIB proxies, Spring's default, work fine on concrete classes). It earns its keep when you
+actually have multiple implementations, or you want a clean seam for test doubles. Practise the
+pair here anyway, per the brief; **note the real codebase is inconsistent about the `I` prefix
+itself** - some services carry it, others are plain `XxxService` with no prefix at all. This repo
+picks the `I`-prefix convention and should apply it consistently, but that's a choice made for
 this repo, not a reflection of the source material.
 
 ### Field injection (old) vs constructor injection (new)
 
-**House style:** both appear, deliberately. `Day01` uses the old
-`@Autowired` package-private field (see the comment right on that field); `Day01ServiceImpl` uses
-Lombok's `@RequiredArgsConstructor` for constructor injection.
+**House style:** both exist in the real codebase, and you should deliberately practise both at
+least once - say, an old-style `@Autowired` package-private field on one `DayNN` class, and
+Lombok's `@RequiredArgsConstructor` for constructor injection on a service it depends on.
 **Modern alternative - and why constructor injection wins:** a constructor-injected `final` field
 can't be left `null` by a wiring mistake (the object literally can't be constructed without it),
-doesn't need reflection to set in tests (see `Day01ServiceImpl`'s test, built with `new
-Day01ServiceImpl(new InputParsingServiceImpl())` - no Spring context required), and makes circular
-dependencies a compile-time-visible problem instead of a runtime one. Field injection's one
-practical "advantage" - a test in the same package can poke the package-private field directly
-without needing a real constructor call (see `Day01DelegationTest`) - isn't worth the tradeoff;
-constructor injection gets you equivalent testability (pass a mock to the constructor) without
-needing same-package visibility tricks at all. Use constructor injection for all new code; the one
-field-injected example here exists purely so you've seen both, the way you will in the real
-codebase's older files.
+doesn't need reflection to set in tests (you can `new XxxServiceImpl(mockDependency)` directly -
+no Spring context required), and makes circular dependencies a compile-time-visible problem
+instead of a runtime one. Field injection's one practical "advantage" - a test in the same
+package can poke the package-private field directly without needing a real constructor call -
+isn't worth the tradeoff; constructor injection gets you equivalent testability (pass a mock to
+the constructor) without needing same-package visibility tricks at all. Use constructor injection
+for all new code; try the field-injected style once somewhere just so you've seen it, the way
+you will in the real codebase's older files.
 
 ### `@ConfigurationProperties` with a mutable `@Data` class
 
@@ -231,7 +231,7 @@ JUnit `Assertions` here.
 
 ### Package-private test classes and methods
 
-**House style:** `class Day01Test` and `void shouldMultiplyThreeMostCommonIdsFromPuzzleExample()`
+**House style:** `class DayNNTest` and `void shouldSolvePart1FromPuzzleExample()`
 - no `public` modifier anywhere.
 **Modern alternative:** functionally there's no difference for JUnit 5 (package-private is all it
 needs) - this is a style-only convention. Dropping `public` everywhere is slightly less to type
@@ -240,7 +240,7 @@ package", which is accurate.
 
 ### Behavioural, camelCase test method names
 
-**House style:** `shouldMultiplyThreeMostCommonIdsFromPuzzleExample`, not
+**House style:** `shouldSolvePart1FromPuzzleExample`, `shouldParseInputCorrectly` - not
 `test1`/`testSolvePart1`.
 **Modern alternative:** this already *is* good practice - naming tests after the behaviour they
 verify (rather than the method under test) makes failures self-explanatory. `@DisplayName` can
@@ -249,8 +249,7 @@ but could.
 
 ### Private static fixture factories at the bottom of the test class
 
-**House style:** see `puzzleExampleLines()` in `Day01Test`, `puzzleExampleValues()` in
-`FrequencyUtilTest`.
+**House style:** see `puzzleExampleLines()` in `DayNNTest` (built by `scripts/new-day.sh`).
 **Modern alternative:** for more complex fixtures, a dedicated test-fixtures/builder class (or a
 library like `instancio`/`easy-random`) avoids every test class growing its own slightly-different
 copy of "how to build a valid X". For puzzle-input-sized fixtures like these, inline static
@@ -258,9 +257,9 @@ factories are simple enough to not need that.
 
 ### `BaseIntegrationTest` + `@SpringBootTest`, used sparingly
 
-**House style:** one abstract base class carrying `@SpringBootTest`; only
-`Day01IntegrationTest` extends it, to check real DI wiring. Everything else is a fast, context-free
-unit test.
+**House style:** one abstract base class carrying `@SpringBootTest`; extend it only for the
+small number of tests that actually need real DI wiring checked. Everything else should be a
+fast, context-free unit test.
 **Modern alternative:** this already matches current best practice - reserve `@SpringBootTest`
 (which boots a full `ApplicationContext`, costing real wall-clock time per test class) for the
 small number of tests that actually need to verify wiring/integration, and keep the bulk of your
@@ -269,8 +268,8 @@ suite as plain-object unit tests that run in milliseconds.
 ### Worked-example-first testing
 
 **House style:** every day's test is built from the puzzle's own worked example before the real
-input is ever involved (`Day01Test` asserts against the exact example and exact expected answer
-186276 from the puzzle text, never against the real personal input, which isn't even committed).
+input is ever involved - assert against the exact example and its exact expected answer from the
+puzzle text, never against the real personal input, which isn't even committed.
 **Modern alternative:** this already matches good TDD/example-based-testing practice generally -
 and it has a practical benefit specific to AoC: the real per-user puzzle input changes per
 account, so a test can never assert against it (there's no stable "expected answer") where the
@@ -278,11 +277,15 @@ worked example's answer is public, fixed, and safe to commit.
 
 ---
 
-## A note on Day 1 Part 2
+## A note on Day 1
 
-Day 1 ("Dusty Shed") Part 2's statement is only revealed by Advent of Code after you log in and
-solve Part 1 - it isn't public, unauthenticated content the way the puzzle intro and Part 1 are.
-This repo has no AoC session to do that with, so `Day01ServiceImpl.solvePart2` is a deliberate,
-clearly-marked stub (`PuzzleNotImplementedException`) rather than a guess. This isn't a "house
-style" convention - it's a one-off gap specific to how this repo was bootstrapped. Fill it in
-yourself once you've solved Part 1 for real and can read its text.
+Day 1 is a stub, the same as every other day - it was deliberately stripped back down to the
+`scripts/new-day.sh` template so the first real implementation in this repo is yours to write,
+not a pre-solved example to copy. Its worked example is already in place at
+`src/test/resources/inputs/day01-example.txt` (the real, public puzzle text's example data), so
+you can start straight on step 2 of the workflow in README.md.
+
+One real gap, not a house-style convention: Day 1 Part 2's statement is only revealed by Advent
+of Code after you log in and solve Part 1 - it isn't public, unauthenticated content the way the
+puzzle intro and Part 1 are. You'll need your own AoC session to read it and its worked example
+once you've solved Part 1 for real.

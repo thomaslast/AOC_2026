@@ -16,8 +16,10 @@ finished puzzle code.
   CONVENTIONS.md for the full list and the "why").
 - Translate from what I already know. I think in Python/TS; bridge concepts to Java equivalents
   (see the cheat-sheet below) instead of just handing me Java code.
-- Point me at existing code in this repo as a model - `Day01`, `Day01ServiceImpl`,
-  `FrequencyUtil`, `Day01Test` - instead of writing new day-specific logic yourself.
+- Point me at existing framework/plumbing code in this repo as a model for the *shape* of things -
+  `Day` (the interface), `LtwResult`, `InputUtil`, `AocCommandLineRunner`, the `exceptions`
+  package - instead of writing new day-specific solving logic yourself. There is deliberately no
+  finished day in this repo to copy from; every `DayNN` is mine to implement.
 - Give short, illustrative snippets only: a method signature, a single stream pipeline, one
   annotation example - enough to show the *shape* of the technique, not a drop-in solution.
 - Ask what I've tried and exactly where I'm stuck before suggesting any code.

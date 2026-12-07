@@ -80,14 +80,14 @@ Generates, in the house style:
    input into `src/test/resources/inputs/dayNN-example.txt` and note the expected answer(s).
 2. **Put those into the test** - fill in `DayNNTest`'s fixture/assertions with that example and
    expected answer, remove the `@Disabled`, and implement just enough of `DayNN`
-   (and any service/util it needs) to get that test green. This is the same
-   worked-example-first approach Day 1 uses (see `Day01Test`).
+   (and any service/util it needs) to get that test green. This is the
+   worked-example-first approach described in CONVENTIONS.md.
 3. **Add your real puzzle input** to `src/main/resources/inputs/dayNN.txt` (gitignored, never
    committed) once the worked example passes.
-4. **Run and debug against the real input**: `java -jar target/aoc-2026.jar NN` (or the
-   corresponding `DayNNIntegrationTest`, modelled on `Day01IntegrationTest`, if you want to debug
-   through the full Spring wiring). Keep the worked-example test green throughout - it's your
-   regression check while you chase down real-input edge cases.
+4. **Run and debug against the real input**: `java -jar target/aoc-2026.jar NN` (or an
+   integration test extending `BaseIntegrationTest`, if you want to debug through the full
+   Spring wiring). Keep the worked-example test green throughout - it's your regression check
+   while you chase down real-input edge cases.
 
 ## Project layout
 
@@ -99,7 +99,7 @@ com.thomaslast.aoc2026
 ├── dto/                      # input/result carriers, Lombok @Data (incl. dto/common/LtwResult)
 ├── entity/                   # richer domain objects, as later puzzles warrant
 ├── enums/                    # enum types with a value field + static lookup
-├── utils/                    # static helpers (InputUtil, FrequencyUtil, ...)
+├── utils/                    # static helpers (InputUtil, ...)
 ├── constant/                 # Constant.java - String/int constants
 ├── config/                   # @Configuration / @ConfigurationProperties
 └── exceptions/               # custom RuntimeExceptions + ExceptionResultHandler
@@ -107,8 +107,7 @@ com.thomaslast.aoc2026
 
 ## Day 1 status
 
-Part 1 ("Dusty Shed": multiply together the three most common IDs) is fully solved against both
-the puzzle's worked example and real input. Part 2 is intentionally left as a stub
-(`PuzzleNotImplementedException`): its statement only appears after logging into your own AoC
-account and solving Part 1, which isn't something this environment can do on your behalf. Fill in
-`Day01ServiceImpl.solvePart2` and the corresponding test once you've unlocked it yourself.
+A stub, same as every other day - generated via `scripts/new-day.sh 1`, not pre-solved. Both
+parts throw `PuzzleNotImplementedException` until implemented. Part 2's statement only appears
+after logging into your own AoC account and solving Part 1 anyway, so that one can't be started
+until you've done Part 1 yourself and read it.

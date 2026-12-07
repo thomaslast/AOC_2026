@@ -18,9 +18,6 @@ public final class Constant {
     /** printf-style pattern used to build the "dayNN.txt" resource name from a day number. */
     public static final String INPUT_FILE_NAME_PATTERN = "day%02d.txt";
 
-    /** Default number of "most common" entries Day 1 looks for (fixed by the puzzle text). */
-    public static final int DAY01_TOP_N = 3;
-
     /** Standard charset used for all file/resource reading in this project. */
     public static final String DEFAULT_CHARSET_NAME = "UTF-8";
 
