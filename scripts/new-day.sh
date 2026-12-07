@@ -95,7 +95,7 @@ package com.thomaslast.aoc2026.day.${PACKAGE_DIR};
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.util.Arrays;
+import com.thomaslast.aoc2026.utils.InputUtil;
 import java.util.List;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -106,8 +106,9 @@ import org.junit.jupiter.api.Test;
  * @author aoc-2026
  * @date $(date +%Y/%m/%d)
  * @Description Tests Day ${DAY_NUM} against the worked example from the puzzle text. TODO:
- * replace puzzleExampleLines() with the actual worked example, wire up the real service/util
- * classes you add for this day, and un-skip this test once Part 1 is implemented.
+ * paste the worked example into src/test/resources/inputs/day${DAY_PADDED}-example.txt, wire up
+ * the real service/util classes you add for this day, and un-skip this test once Part 1 is
+ * implemented - the same way Day01Test does.
  */
 class ${CLASS_NAME}Test {
 
@@ -122,8 +123,7 @@ class ${CLASS_NAME}Test {
     }
 
     private static List<String> puzzleExampleLines() {
-        // TODO: paste the worked example from the puzzle text here.
-        return Arrays.asList();
+        return InputUtil.readLines("inputs/day${DAY_PADDED}-example.txt");
     }
 }
 JAVA

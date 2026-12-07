@@ -8,7 +8,7 @@ import com.thomaslast.aoc2026.exceptions.PuzzleNotImplementedException;
 import com.thomaslast.aoc2026.service.IDay01Service;
 import com.thomaslast.aoc2026.service.impl.Day01ServiceImpl;
 import com.thomaslast.aoc2026.service.impl.InputParsingServiceImpl;
-import java.util.Arrays;
+import com.thomaslast.aoc2026.utils.InputUtil;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -39,12 +39,11 @@ class Day01Test {
     }
 
     /**
-     * The worked example from the Day 1 puzzle text: three most common IDs are 76, 57, 43,
+     * The worked example from the Day 1 puzzle text, committed at
+     * src/test/resources/inputs/day01-example.txt: three most common IDs are 76, 57, 43,
      * multiplying to 186276.
      */
     private static List<String> puzzleExampleLines() {
-        return Arrays.asList(
-                "57", "57", "55", "57", "76", "78", "57", "45", "43",
-                "78", "43", "76", "43", "78", "57", "45", "57", "76", "43", "43", "76");
+        return InputUtil.readLines("inputs/day01-example.txt");
     }
 }
