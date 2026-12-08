@@ -102,6 +102,37 @@
                 </configuration>
             </plugin>
             <plugin>
+                <!--
+                    Pins the JDK actually used to COMPILE this project to 11, regardless of
+                    whichever JDK happens to be on PATH/JAVA_HOME when you invoke `mvn` itself.
+                    Without this, an unrelated default JDK (e.g. a bleeding-edge one) gets used
+                    for the actual javac/annotation-processing step, and old Lombok versions
+                    (1.18.20 here, matching the real repo - see CONVENTIONS.md) silently fail to
+                    generate @Builder/@Slf4j/@Data members on JDKs newer than they support -
+                    producing confusing "cannot find symbol" errors for code that was never
+                    written by hand in the first place.
+                    Requires a matching <toolchain> entry in your own ~/.m2/toolchains.xml - see
+                    README.md for the one-time setup.
+                -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-toolchains-plugin</artifactId>
+                <version>3.1.0</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>toolchain</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <toolchains>
+                        <jdk>
+                            <version>11</version>
+                        </jdk>
+                    </toolchains>
+                </configuration>
+            </plugin>
+            <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>

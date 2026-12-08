@@ -30,6 +30,23 @@ compiling with a newer `javac`. `source`/`target` alone only fixes the bytecode 
 easy to accidentally use a newer API by mistake if you build with a newer JDK. The real repos
 predate widespread use of `release`, so we match the older, slightly leakier style.
 
+### Maven Toolchains to pin the JDK itself
+
+**House style:** `maven-toolchains-plugin` in `pom.xml`, requesting JDK 11, with a matching entry
+in your own `~/.m2/toolchains.xml` (see README.md for setup). This is new to this repo, added
+after hitting the exact problem it solves: without it, whichever JDK happens to be your shell's
+default `JAVA_HOME` is what actually runs `javac` - and old Lombok (1.18.20, pinned to match the
+real codebase) doesn't understand newer JDKs' internals, so `@Builder`/`@Slf4j`/`@Data` silently
+stop generating code, producing a wall of "cannot find symbol" errors that look nothing like a
+JDK-version problem.
+**Modern alternative:** this one's a case where the "modern" and "house" answers are the same
+thing - toolchains are the officially correct way to decouple "the JDK that launches Maven" from
+"the JDK used to compile your code," and they're worth using regardless of which era of Java
+style you're writing. The real codebase's build servers likely sidestep this entirely by only
+ever having one JDK installed; a personal machine with several JDKs around (as this one has) is
+exactly when toolchains earn their keep.
+
+
 ### Parent: `spring-boot-starter-parent:2.5.2`, no web starter
 
 **House style:** keep the Boot parent (for its managed dependency versions and familiar

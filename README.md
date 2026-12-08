@@ -24,14 +24,43 @@ back to a plain local `mvn` automatically.
 
 ## Build & run - local Maven fallback
 
+**One-time setup:** this project uses Maven's [toolchains](https://maven.apache.org/guides/mini/guide-using-toolchains.html)
+mechanism to pin the JDK used to *compile* the project to 11, independent of whatever JDK your
+shell's `JAVA_HOME`/`PATH` happens to default to - so you never need to `export JAVA_HOME=...`
+by hand before building. Create `~/.m2/toolchains.xml` once (not part of this repo - it's
+per-machine, like Maven's `settings.xml`):
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<toolchains>
+    <toolchain>
+        <type>jdk</type>
+        <provides>
+            <version>11</version>
+            <vendor>openjdk</vendor>
+        </provides>
+        <configuration>
+            <jdkHome>/path/to/your/jdk-11/installation</jdkHome>
+        </configuration>
+    </toolchain>
+</toolchains>
+```
+
+Replace `jdkHome` with wherever your JDK 11 actually lives (Homebrew on macOS: something like
+`/usr/local/Cellar/openjdk@11/<version>/libexec/openjdk.jdk/Contents/Home` - run
+`brew --prefix openjdk@11` to find yours). Without this file, `mvn` will fail fast with a clear
+"Cannot find matching toolchain" error rather than silently compiling with the wrong JDK - which,
+for this project, means Lombok 1.18.20 (pinned to match the real repo - see CONVENTIONS.md)
+silently failing to generate `@Builder`/`@Slf4j`/`@Data` members on a JDK newer than it supports,
+producing a wall of confusing "cannot find symbol" errors for code you never wrote by hand.
+
+Once that's in place:
+
 ```sh
 mvn -B verify
 ```
 
-Make sure `JAVA_HOME` points at a JDK 11 before running Maven locally - the compiler plugin
-targets Java 11 bytecode explicitly and will reject building with a different major version
-mismatch in places (and will happily let a newer toolchain silently produce bytecode you can't
-then run on a different real Java 11 runtime, which is the whole point of pinning it here).
+No `JAVA_HOME` export needed - ever, regardless of what JDK happens to be your shell's default.
 
 ## Running a day
 

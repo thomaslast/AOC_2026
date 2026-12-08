@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.thomaslast.aoc2026.utils.InputUtil;
 import java.util.List;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -19,16 +18,19 @@ import org.junit.jupiter.api.Test;
  */
 class Day01Test {
 
-    @Disabled("TODO: implement Day 1 Part 1 and fill in the worked example")
     @Test
     void shouldSolvePart1FromPuzzleExample() {
         List<String> lines = puzzleExampleLines();
-
-        // TODO: call the real service/util for this day and assertEquals against the puzzle's
-        // worked-example answer - see README.md's "Adding a new day" workflow.
-        assertEquals(List.of(), lines);
+        Day01 day01 = new Day01();
+        assertEquals(186276, day01.solvePart1(lines).getData());
     }
-
+    
+    @Test
+    void shouldSolvePart2FromPuzzleExample() {
+        List<String> lines = puzzleExampleLines();
+        Day01 day01 = new Day01();
+        assertEquals(193050, day01.solvePart2(lines).getData());
+    }
     private static List<String> puzzleExampleLines() {
         return InputUtil.readLines("inputs/day01-example.txt");
     }
